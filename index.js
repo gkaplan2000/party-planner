@@ -6,6 +6,7 @@ const API = BASE + COHORT + RESOURCE;
 
 // === STATE ===
 let PARTIES = []; 
+let PARTY = {};
 
 async function getParties(){
     try {
@@ -18,12 +19,23 @@ async function getParties(){
     }
 }
 
+async function getParty(id){
+    try {
+        const response = await fetch(API+"/"+id);
+        const result = await response.json();
+
+        PARTY = result.data;
+    } catch (err){
+        console.error(err);
+    }
+}
+
 // === COMPONENTS ===
-function getDetails(party){
+function getDetails(){
     const $card = document.createElement("article");
     $card.classList.add("party");
 
-    const {id, name, description, date, location} = party;
+    const {id, name, description, date, location} = PARTY;
 
     $card.innerHTML = `
     <h3>${name}</h3>
@@ -38,15 +50,16 @@ function getDetails(party){
 function PartyList(){
     const $partyList = document.createElement("article");
     $partyList.classList.add("parties");
-
     const $parties = PARTIES.map((party) => {
+        getParty(party.id);
         const $party = document.createElement("p");
         $party.innerHTML = `<p class=party-name>${party.name}</p>`;
         $party.addEventListener("click", (event) =>{
+            getParty(party.id);
             if (document.querySelector(".selected")){
                 document.querySelector(".selected").classList.remove("selected");
             }
-            document.querySelector(".party-details").replaceChildren(getDetails(party));
+            document.querySelector(".party-details").replaceChildren(getDetails());
             $party.classList.add("selected");
         });
         return $party;
